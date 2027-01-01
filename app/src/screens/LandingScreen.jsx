@@ -6,6 +6,14 @@ import { SignInButton, SignUpButton } from '@clerk/react';
 import { Link } from 'react-router';
 import { sfx } from '../game/sfx.js';
 import AlgorithmField from '../components/AlgorithmField.jsx';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '../components/ui/dialog.tsx';
 
 const FEATURES = [
   {
@@ -58,9 +66,33 @@ const COLOR_CLASSES = {
   amber: { icon: 'text-[var(--bb-amber)]', border: 'border-[var(--bb-amber)]/30' },
 };
 
-export default function LandingScreen() {
+export default function LandingScreen({ roadmapAuthRequired = false, onDismissRoadmapAuth }) {
   return (
     <div className="landing-page">
+      <Dialog
+        open={roadmapAuthRequired}
+        onOpenChange={(open) => {
+          if (!open) onDismissRoadmapAuth?.();
+        }}
+      >
+        <DialogContent className="bb-panel border-[var(--bb-line)] bg-[var(--bb-panel)] text-[var(--bb-text)]">
+          <DialogHeader>
+            <p className="font-mono text-[9px] uppercase tracking-[.16em] text-[var(--bb-green)]">Roadmap access</p>
+            <DialogTitle className="font-['Space_Grotesk'] text-xl">Sign in to explore the roadmap</DialogTitle>
+            <DialogDescription className="text-[var(--bb-muted)]">
+              Sign in or create a free account to continue. New accounts will set a callsign first, then return here.
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter className="sm:justify-start">
+            <SignInButton mode="modal" forceRedirectUrl="/roadmap" signUpForceRedirectUrl="/roadmap">
+              <button onClick={() => sfx.select()} className="bb-btn bb-btn-ghost w-full sm:w-auto">Sign in</button>
+            </SignInButton>
+            <SignUpButton mode="modal" forceRedirectUrl="/roadmap" signInForceRedirectUrl="/roadmap">
+              <button onClick={() => sfx.select()} className="bb-btn bb-btn-green w-full sm:w-auto">Create account</button>
+            </SignUpButton>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
       <nav className="landing-nav" aria-label="Public navigation">
         <div className="landing-nav-inner">
           <Link to="/" className="landing-brand" aria-label="AlgoNook home">
