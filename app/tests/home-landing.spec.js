@@ -16,13 +16,34 @@ test.describe('signed-out AlgoNook Home', () => {
     await expect(page.locator('.algorithm-field')).toHaveAttribute('aria-hidden', 'true');
   });
 
-  test('keeps the roadmap route gated while signed out', async ({ page }) => {
-    await page.goto('/', { waitUntil: 'domcontentloaded' });
-    await page.getByRole('link', { name: 'Explore the AlgoNook roadmap' }).click();
+  test('offers sign in and account creation after either roadmap link', async ({ page }) => {
+    for (const name of ['Explore the AlgoNook roadmap', 'Explore the roadmap']) {
+      await page.goto('/', { waitUntil: 'domcontentloaded' });
+      await page.getByRole('link', { name }).click();
+
+      await expect(page).toHaveURL(/\/roadmap$/);
+      await expect(page.getByRole('dialog', { name: 'Sign in to explore the roadmap' })).toBeVisible();
+      await expect(page.getByRole('button', { name: 'Sign in' })).toBeVisible();
+      await expect(page.getByRole('button', { name: 'Create account' })).toBeVisible();
+    }
+  });
+
+  test('shows the same authentication prompt on direct roadmap navigation', async ({ page }) => {
+    await page.goto('/roadmap', { waitUntil: 'domcontentloaded' });
 
     await expect(page).toHaveURL(/\/roadmap$/);
-    await expect(page.getByRole('heading', { name: /Master DSA\. One mission at a time\./i })).toBeVisible();
-    await expect(page.getByRole('button', { name: /Sign in/i }).first()).toBeVisible();
+    await expect(page.getByRole('dialog', { name: 'Sign in to explore the roadmap' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Sign in' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Create account' })).toBeVisible();
+  });
+
+  test('opens the corresponding Clerk modal for either authentication choice', async ({ page }) => {
+    for (const choice of ['Sign in', 'Create account']) {
+      await page.goto('/roadmap', { waitUntil: 'domcontentloaded' });
+      await page.getByRole('button', { name: choice }).click();
+
+      await expect(page.getByRole('dialog').nth(1)).toBeVisible();
+    }
   });
 
   test('reflows at tablet and mobile widths, scrolls normally, and honors reduced motion', async ({ page }) => {

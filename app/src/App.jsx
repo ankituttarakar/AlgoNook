@@ -557,8 +557,11 @@ function AuthenticatedAppShell() {
 }
 
 function Shell() {
+  const location = useLocation();
+  const routerNavigate = useRouterNavigate();
   const { user, isSignedIn, isLoaded } = useUser();
   const { getToken } = useAuth();
+  const roadmapAuthRequired = location.pathname.replace(/\/+$/, '') === '/roadmap';
 
   // Sync Clerk user to Neon users table on sign-in (unchanged)
   useEffect(() => {
@@ -582,7 +585,12 @@ function Shell() {
       {!isLoaded && <LoadingScreen />}
 
       {/* 2. Signed-out — show marketing landing */}
-      {isLoaded && !isSignedIn && <LandingScreen />}
+      {isLoaded && !isSignedIn && (
+        <LandingScreen
+          roadmapAuthRequired={roadmapAuthRequired}
+          onDismissRoadmapAuth={() => routerNavigate('/', { replace: true })}
+        />
+      )}
 
       {/* 3. Signed-in — full learning platform */}
       {isLoaded && isSignedIn && <AuthenticatedApp />}
